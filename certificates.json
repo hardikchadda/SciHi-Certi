@@ -1,0 +1,43 @@
+{
+  "certificates": [
+    {
+      "id": 1,
+      "name": "Nihar Bhushan",
+      "serialNumber": "SH001",
+      "imageNumber": 1,
+      "grade": "A+"
+    },
+    {
+      "id": 2,
+      "name": "Priya Sharma",
+      "serialNumber": "SH002",
+      "imageNumber": 2,
+      "grade": "A"
+    },
+    {
+      "id": 3,
+      "name": "Rahul Kumar",
+      "serialNumber": "SH003",
+      "imageNumber": 3,
+      "grade": "B+"
+    },
+    {
+      "id": 4,
+      "name": "Ananya Patel",
+      "serialNumber": "SH004",
+      "imageNumber": 4,
+      "grade": "A+"
+    },
+    {
+      "id": 5,
+      "name": "Vikash Singh",
+      "serialNumber": "SH005",
+      "imageNumber": 5,
+      "grade": "A"
+    }
+  ],
+  "driveConfig": {
+    "baseFolderId": "1nCasOYjFGQb9gjMYwtxHFnNhlG8YLiwt",
+    "baseUrl": "https://drive.google.com/uc?export=view&id="
+  }
+}

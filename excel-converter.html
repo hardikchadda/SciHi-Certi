@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel to JSON Converter</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .instructions {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .instructions h3 {
+            margin-top: 0;
+            color: #1565c0;
+        }
+        textarea {
+            width: 100%;
+            min-height: 300px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 14px;
+        }
+        button {
+            background: #4caf50;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        .output {
+            background: #f8f8f8;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            border: 1px solid #ddd;
+        }
+        .success {
+            color: #4caf50;
+            font-weight: bold;
+        }
+        .error {
+            color: #f44336;
+            font-weight: bold;
+        }
+        .copy-btn {
+            background: #2196f3;
+        }
+        .copy-btn:hover {
+            background: #1976d2;
+        }
+        .section {
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Excel to JSON Converter for Certificate Data</h1>
+        
+        <div class="instructions">
+            <h3>How to use this converter:</h3>
+            <ol>
+                <li>Open your Excel file with the certificate data</li>
+                <li>Select all the data including headers (S.No, Name, Grade)</li>
+                <li>Copy the data (Ctrl+C or Cmd+C)</li>
+                <li>Paste it in the text area below</li>
+                <li>Click "Convert to JSON"</li>
+                <li>Copy the generated JSON and save it as "certificates.json"</li>
+            </ol>
+        </div>
+
+        <div class="section">
+            <h3>Paste your Excel data here:</h3>
+            <textarea id="excelData" placeholder="Paste your Excel data here. Example format:
+S.No	Name	Grade
+1	Nihar Bhushan	A+
+2	Priya Sharma	A
+3	Rahul Kumar	B+
+...and so on for all 72 students"></textarea>
+            <br>
+            <button onclick="convertToJSON()">Convert to JSON</button>
+            <button onclick="clearData()">Clear</button>
+        </div>
+
+        <div class="section">
+            <h3>Generated JSON:</h3>
+            <div class="output">
+                <div id="status"></div>
+                <textarea id="jsonOutput" readonly placeholder="Your JSON output will appear here..."></textarea>
+                <br>
+                <button class="copy-btn" onclick="copyJSON()">Copy JSON</button>
+                <button onclick="downloadJSON()">Download JSON File</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <h3>Google Drive File ID Extractor:</h3>
+            <p>Since you have 72 certificate images (1.png to 72.png) in Google Drive, you'll need their individual file IDs for direct linking. Here's how:</p>
+            <div class="instructions">
+                <ol>
+                    <li>Go to your Google Drive folder: <a href="https://drive.google.com/drive/folders/1nCasOYjFGQb9gjMYwtxHFnNhlG8YLiwt" target="_blank">Your Certificate Folder</a></li>
+                    <li>For each certificate image, right-click → "Get link" → Copy the file ID from the URL</li>
+                    <li>Or use the script below to batch extract IDs (requires Google Drive API setup)</li>
+                </ol>
+            </div>
+            <textarea id="fileIdScript" readonly>
+// Google Drive API Script to get file IDs
+// You can use this in Google Apps Script or with proper authentication
+
+function getFileIds() {
+    const folderId = '1nCasOYjFGQb9gjMYwtxHFnNhlG8YLiwt';
+    const folder = DriveApp.getFolderById(folderId);
+    const files = folder.getFiles();
+    const fileMap = {};
+    
+    while (files.hasNext()) {
+        const file = files.next();
+        const fileName = file.getName();
+        const fileId = file.getId();
+        
+        // Extract number from filename (e.g., "1.png" -> 1)
+        const match = fileName.match(/(\d+)\.png/);
+        if (match) {
+            const number = parseInt(match[1]);
+            fileMap[number] = fileId;
+        }
+    }
+    
+    console.log(JSON.stringify(fileMap, null, 2));
+    return fileMap;
+}
+            </textarea>
+        </div>
+    </div>
+
+    <script>
+        function convertToJSON() {
+            const excelData = document.getElementById('excelData').value.trim();
+            const statusDiv = document.getElementById('status');
+            const jsonOutput = document.getElementById('jsonOutput');
+            
+            if (!excelData) {
+                statusDiv.innerHTML = '<span class="error">Please paste your Excel data first!</span>';
+                return;
+            }
+            
+            try {
+                const lines = excelData.split('\n').filter(line => line.trim());
+                
+                if (lines.length < 2) {
+                    statusDiv.innerHTML = '<span class="error">Please provide at least header and one data row!</span>';
+                    return;
+                }
+                
+                // Parse header to understand column structure
+                const headers = lines[0].split('\t');
+                const certificates = [];
+                
+                // Process each data row
+                for (let i = 1; i < lines.length; i++) {
+                    const values = lines[i].split('\t');
+                    
+                    if (values.length >= 2) { // At least S.No and Name
+                        const sno = parseInt(values[0]) || i;
+                        const name = values[1] ? values[1].trim() : `Student ${i}`;
+                        const grade = values[2] ? values[2].trim() : 'N/A';
+                        
+                        certificates.push({
+                            id: sno,
+                            name: name,
+                            serialNumber: `SH${sno.toString().padStart(3, '0')}`,
+                            imageNumber: sno,
+                            grade: grade
+                        });
+                    }
+                }
+                
+                const result = {
+                    certificates: certificates,
+                    driveConfig: {
+                        baseFolderId: "1nCasOYjFGQb9gjMYwtxHFnNhlG8YLiwt",
+                        baseUrl: "https://drive.google.com/uc?export=view&id="
+                    },
+                    imageIds: {
+                        // Placeholder - you'll need to fill this with actual Google Drive file IDs
+                        // Format: "1": "actual-google-drive-file-id-for-1.png"
+                        "note": "Replace this section with actual Google Drive file IDs for each certificate image"
+                    }
+                };
+                
+                const jsonString = JSON.stringify(result, null, 2);
+                jsonOutput.value = jsonString;
+                
+                statusDiv.innerHTML = `<span class="success">✅ Successfully converted ${certificates.length} certificates to JSON!</span>`;
+                
+            } catch (error) {
+                statusDiv.innerHTML = `<span class="error">Error converting data: ${error.message}</span>`;
+            }
+        }
+        
+        function copyJSON() {
+            const jsonOutput = document.getElementById('jsonOutput');
+            jsonOutput.select();
+            document.execCommand('copy');
+            alert('JSON copied to clipboard!');
+        }
+        
+        function downloadJSON() {
+            const jsonOutput = document.getElementById('jsonOutput');
+            const data = jsonOutput.value;
+            
+            if (!data) {
+                alert('Please convert your data to JSON first!');
+                return;
+            }
+            
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'certificates.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+        
+        function clearData() {
+            document.getElementById('excelData').value = '';
+            document.getElementById('jsonOutput').value = '';
+            document.getElementById('status').innerHTML = '';
+        }
+    </script>
+</body>
+</html>

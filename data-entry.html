@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick Data Entry - SciHi Certificates</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .instructions {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        textarea {
+            width: 100%;
+            min-height: 400px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 14px;
+        }
+        button {
+            background: #4caf50;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        .output {
+            background: #f8f8f8;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            border: 1px solid #ddd;
+        }
+        .copy-btn {
+            background: #2196f3;
+        }
+        .copy-btn:hover {
+            background: #1976d2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Quick Data Entry for SciHi Certificates</h1>
+        
+        <div class="instructions">
+            <h3>Instructions:</h3>
+            <p><strong>Method 1: Copy from Excel</strong></p>
+            <ol>
+                <li>Open your Excel file with 72 students</li>
+                <li>Select the data (including headers like S.No, Name, Grade)</li>
+                <li>Copy it (Cmd+C)</li>
+                <li>Paste below and click "Generate JavaScript Code"</li>
+            </ol>
+            
+            <p><strong>Method 2: Type manually</strong></p>
+            <p>Format: One line per student as <code>1	John Doe	A+</code> (tab-separated)</p>
+        </div>
+
+        <h3>Paste your data here:</h3>
+        <textarea id="studentData" placeholder="Paste your Excel data here or type manually:
+
+S.No	Name	Grade
+1	Nihar Bhushan	A+
+2	Student Name 2	A
+3	Student Name 3	B+
+... continue for all 72 students"></textarea>
+        
+        <button onclick="generateCode()">Generate JavaScript Code</button>
+        <button onclick="clearData()">Clear</button>
+
+        <div class="output">
+            <h3>Generated JavaScript Code:</h3>
+            <p>Copy this code and replace the certificate data in script.js</p>
+            <textarea id="jsOutput" readonly placeholder="Your JavaScript code will appear here..."></textarea>
+            <br>
+            <button class="copy-btn" onclick="copyCode()">Copy JavaScript Code</button>
+            <button onclick="downloadCode()">Download as script.js</button>
+        </div>
+    </div>
+
+    <script>
+        function generateCode() {
+            const data = document.getElementById('studentData').value.trim();
+            const output = document.getElementById('jsOutput');
+            
+            if (!data) {
+                alert('Please enter some data first!');
+                return;
+            }
+            
+            try {
+                const lines = data.split('\n').filter(line => line.trim());
+                
+                // Skip header line if it exists
+                const startIndex = lines[0].toLowerCase().includes('name') ? 1 : 0;
+                
+                let jsArray = '';
+                
+                for (let i = startIndex; i < lines.length; i++) {
+                    const parts = lines[i].split('\t');
+                    if (parts.length >= 2) {
+                        const sno = parts[0].trim() || (i - startIndex + 1);
+                        const name = parts[1] ? parts[1].trim() : `Student ${sno}`;
+                        const grade = parts[2] ? parts[2].trim() : 'N/A';
+                        
+                        jsArray += `                    {
+                        "id": ${sno},
+                        "name": "${name}",
+                        "serialNumber": "SH${sno.toString().padStart(3, '0')}",
+                        "imageNumber": ${sno},
+                        "grade": "${grade}"
+                    }${i < lines.length - 1 ? ',' : ''}
+`;
+                    }
+                }
+                
+                const fullCode = `    async loadCertificates() {
+        try {
+            // Certificate data for all students
+            const data = {
+                "certificates": [
+${jsArray}                ],
+                "driveConfig": {
+                    "baseFolderId": "1nCasOYjFGQb9gjMYwtxHFnNhlG8YLiwt",
+                    "baseUrl": "https://drive.google.com/uc?export=view&id="
+                }
+            };
+            
+            this.certificates = data.certificates;
+            this.driveConfig = data.driveConfig;
+            console.log(\`Loaded \${this.certificates.length} certificates\`);
+        } catch (error) {
+            console.error('Error loading certificates:', error);
+            this.showError('Failed to load certificate data. Please try again later.');
+        }
+    }`;
+                
+                output.value = fullCode;
+                
+            } catch (error) {
+                alert('Error processing data: ' + error.message);
+            }
+        }
+        
+        function copyCode() {
+            const output = document.getElementById('jsOutput');
+            output.select();
+            document.execCommand('copy');
+            alert('Code copied to clipboard!\n\nNow:\n1. Open script.js\n2. Find the loadCertificates() function\n3. Replace it with the copied code');
+        }
+        
+        function downloadCode() {
+            const output = document.getElementById('jsOutput');
+            if (!output.value) {
+                alert('Please generate code first!');
+                return;
+            }
+            
+            const blob = new Blob([output.value], { type: 'text/javascript' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'loadCertificates_function.js';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+        
+        function clearData() {
+            document.getElementById('studentData').value = '';
+            document.getElementById('jsOutput').value = '';
+        }
+    </script>
+</body>
+</html>

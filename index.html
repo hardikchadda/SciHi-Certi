@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SciHi Certificate Verification</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-certificate"></i>
+                <h1>SciHi Certificate Verification</h1>
+            </div>
+            <p class="subtitle">Find and download your certificate</p>
+        </header>
+
+        <main class="main-content">
+            <!-- Search Form -->
+            <div class="search-section" id="searchSection">
+                <div class="search-card">
+                    <h2>Enter Your Name</h2>
+                    <p class="search-description">Type your name as it appears on your certificate</p>
+                    
+                    <form class="search-form" id="searchForm">
+                        <div class="input-group">
+                            <i class="fas fa-user"></i>
+                            <input 
+                                type="text" 
+                                id="nameInput" 
+                                placeholder="Enter your full name (firstname lastname)"
+                                required
+                                autocomplete="off"
+                                aria-label="Full name in the format: firstname lastname"
+                            >
+                        </div>
+                        <button type="submit" class="search-btn">
+                            <i class="fas fa-search"></i>
+                            Search Certificate
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Loading State -->
+            <div class="loading" id="loadingState" style="display: none;">
+                <div class="loading-spinner"></div>
+                <p>Searching for your certificate...</p>
+            </div>
+
+            <!-- Results Section -->
+            <div class="results-section" id="resultsSection" style="display: none;">
+                <div class="results-card">
+                    <h2>Certificate Found</h2>
+                    <p class="results-description">Please confirm if this is your certificate:</p>
+                    
+                    <div class="certificate-preview">
+                        <div id="imageLoader" class="image-loader" aria-live="polite" aria-busy="true">
+                            <div class="loading-spinner small"></div>
+                            <div class="loading-text">Loading preview...</div>
+                        </div>
+                        <img id="certificateImage" src="" alt="Certificate Preview" />
+                    </div>
+                    
+                    <div class="participant-info">
+                        <p><strong>Name:</strong> <span id="participantName"></span></p>
+                        <p><strong>Serial Number:</strong> <span id="serialNumber"></span></p>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="confirm-btn" id="confirmBtn">
+                            <i class="fas fa-check"></i>
+                            Yes, This is My Certificate
+                        </button>
+                        <button class="back-btn" id="backBtn">
+                            <i class="fas fa-arrow-left"></i>
+                            Search Again
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Download Section -->
+            <div class="download-section" id="downloadSection" style="display: none;">
+                <div class="download-card">
+                    <div class="success-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h2>Certificate Verified!</h2>
+                    <p>Your certificate is ready for download</p>
+                    
+                    <div class="download-buttons">
+                        <a href="#" class="download-btn" id="downloadBtn" download>
+                            <i class="fas fa-download"></i>
+                            Download Certificate
+                        </a>
+                        <button class="new-search-btn" id="newSearchBtn">
+                            <i class="fas fa-search"></i>
+                            Search Another Certificate
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- No Results -->
+            <div class="no-results" id="noResultsSection" style="display: none;">
+                <div class="no-results-card">
+                    <div class="error-icon">
+                        <i class="fas fa-exclamation-circle"></i>
+                    </div>
+                    <h2>Certificate Not Found</h2>
+                    <p>We couldn't find a certificate matching your name. Please try:</p>
+                    <ul class="suggestions">
+                        <li>Check the spelling of your name</li>
+                        <li>Try using a shorter version (e.g., "John" instead of "John Doe")</li>
+                        <li>Use the name exactly as registered</li>
+                    </ul>
+                    <button class="back-btn" id="tryAgainBtn">
+                        <i class="fas fa-arrow-left"></i>
+                        Try Again
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>&copy; 2024 SciHi. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/fuse.js@6.6.2"></script>
+    <script src="app.js"></script>
+</body>
+</html>
